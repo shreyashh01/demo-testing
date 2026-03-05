@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { LoginPage } from './components/LoginPage';
 import { Dashboard } from './components/Dashboard';
 
@@ -9,15 +9,19 @@ const ProtectedRoute = ({ children }) => {
   return isAuthenticated ? children : <Navigate to="/" replace />;
 };
 
-function App() {
-  const handleLoginSuccess = () => {
+const LoginWrapper = ({ onLoginSuccess }) => {
+  const navigate = useNavigate();
+  const handleSuccess = () => {
     localStorage.setItem('isAuthenticated', 'true');
-    window.location.href = '/dashboard';
+    navigate('/dashboard');
   };
+  return <LoginPage onLoginSuccess={handleSuccess} />;
+};
 
+function App() {
   const handleLogout = () => {
     localStorage.removeItem('isAuthenticated');
-    window.location.href = '/';
+    window.location.href = '/'; // Redirect to root for clean state
   };
 
   return (
@@ -26,7 +30,7 @@ function App() {
         <Routes>
           <Route
             path="/"
-            element={<LoginPage onLoginSuccess={handleLoginSuccess} />}
+            element={<LoginWrapper />}
           />
           <Route
             path="/dashboard"
